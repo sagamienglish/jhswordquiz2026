@@ -83,6 +83,23 @@
             pointer-events: none;
             z-index: 110;
         }
+        
+        /* ヒット時のスコア表示 */
+        .score-popup {
+            position: absolute;
+            color: #ffeb3b;
+            font-weight: bold;
+            font-size: 2rem;
+            text-shadow: 2px 2px 0 #000;
+            pointer-events: none;
+            z-index: 120;
+            animation: score-float 0.8s ease-out forwards;
+        }
+        @keyframes score-float {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-30px) scale(1.2); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1); opacity: 0; }
+        }
 
         /* 入力エリアのスタイル */
         .wood-panel {
@@ -146,10 +163,16 @@
             border-radius: 4px 4px 0 0;
             transform-origin: center bottom;
         }
-        #start-overlay {
+        /* オーバーレイ共通 */
+        .overlay-screen {
             position: fixed;
             top: 0; left: 0; right: 0; bottom: 0;
             z-index: 9999;
+            background: rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
         }
         
         /* BGMボタンスタイル */
@@ -164,6 +187,25 @@
         .key-btn:active {
             transform: translateY(2px);
             box-shadow: none;
+        }
+        
+        /* 称号バッジ */
+        .title-badge {
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+            border: 2px solid #fcd34d;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.5);
+            padding: 0.5rem 1.5rem;
+            border-radius: 9999px;
+            transform: rotate(-2deg);
+        }
+        
+        /* 穏やかな浮遊アニメーション */
+        .gentle-float {
+            animation: gentle-float 3s ease-in-out infinite;
+        }
+        @keyframes gentle-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
         }
     </style>
 </head>
@@ -195,7 +237,7 @@
             <!-- 時間 & BGMボタン -->
             <div class="text-right flex flex-col items-end justify-end">
                 <div class="mb-1 hidden md:block">
-                    <!-- デフォルトONに変更 -->
+                    <!-- デフォルトON -->
                      <button id="bgm-toggle" class="border-2 rounded-full px-2 py-0.5 text-xs font-bold transition-colors bgm-btn-on" onclick="toggleBGM()">
                         🎵 BGM ON
                     </button>
@@ -209,7 +251,6 @@
         
         <!-- スマホ用BGMスイッチ (絶対配置) -->
         <div class="absolute top-2 right-2 md:hidden">
-            <!-- デフォルトONに変更 -->
              <button id="bgm-toggle-mobile" class="border rounded-full p-1 text-xs transition-colors bgm-btn-on" onclick="toggleBGM()">🎵</button>
         </div>
     </div>
@@ -219,7 +260,7 @@
         <!-- 奥行きシャドウ -->
         <div class="absolute inset-0 depth-overlay z-0"></div>
 
-        <!-- 背景の棚 (位置調整済み) -->
+        <!-- 背景の棚 -->
         <div class="absolute inset-x-0 top-[25%] h-1 bg-yellow-900 shadow-md opacity-40 z-0"></div> <!-- 奥 -->
         <div class="absolute inset-x-0 top-[45%] h-2 bg-yellow-900 shadow-md opacity-50 z-0"></div> <!-- 中 -->
         <div class="absolute inset-x-0 top-[65%] h-3 bg-yellow-900 shadow-md opacity-60 z-0"></div> <!-- 手前 -->
@@ -246,7 +287,6 @@
                     class="w-full bg-white text-gray-900 px-4 py-3 rounded-lg border-4 border-gray-300 focus:border-red-500 focus:outline-none text-xl font-bold shadow-inner"
                     onkeydown="checkEnter(event)">
                 
-                <!-- 画面キーボード切り替えボタン -->
                 <button onclick="toggleVirtualKeyboard()" class="bg-gray-700 hover:bg-gray-600 text-white px-3 rounded-lg border-2 border-gray-500 flex items-center justify-center shadow-md active:translate-y-1 transition" title="画面キーボード">
                     <span class="text-2xl">⌨️</span>
                 </button>
@@ -268,7 +308,6 @@
         <!-- 仮想キーボード -->
         <div id="virtual-keyboard" class="hidden w-full max-w-3xl mx-auto pt-2 pb-1 border-t border-yellow-900/30">
             <div class="flex flex-col gap-1">
-                <!-- Row 1 -->
                 <div class="flex gap-1 justify-center">
                     <button class="key-btn w-[9%]" onclick="vKey('q')">Q</button>
                     <button class="key-btn w-[9%]" onclick="vKey('w')">W</button>
@@ -281,7 +320,6 @@
                     <button class="key-btn w-[9%]" onclick="vKey('o')">O</button>
                     <button class="key-btn w-[9%]" onclick="vKey('p')">P</button>
                 </div>
-                <!-- Row 2 -->
                 <div class="flex gap-1 justify-center">
                     <button class="key-btn w-[9%]" onclick="vKey('a')">A</button>
                     <button class="key-btn w-[9%]" onclick="vKey('s')">S</button>
@@ -293,7 +331,6 @@
                     <button class="key-btn w-[9%]" onclick="vKey('k')">K</button>
                     <button class="key-btn w-[9%]" onclick="vKey('l')">L</button>
                 </div>
-                <!-- Row 3 -->
                 <div class="flex gap-1 justify-center">
                     <button class="key-btn w-[12%] bg-gray-600" onclick="vKey('BS')">⌫</button>
                     <button class="key-btn w-[9%]" onclick="vKey('z')">Z</button>
@@ -305,7 +342,6 @@
                     <button class="key-btn w-[9%]" onclick="vKey('m')">M</button>
                     <button class="key-btn w-[15%] bg-blue-600" onclick="vKey('ENTER')">Enter</button>
                 </div>
-                 <!-- Row 4 -->
                  <div class="flex gap-1 justify-center">
                     <button class="key-btn w-[40%]" onclick="vKey(' ')">Space</button>
                 </div>
@@ -313,12 +349,19 @@
         </div>
     </div>
     
-    <!-- スタート/リザルトオーバーレイ -->
-    <div id="start-overlay" class="bg-black bg-opacity-80 flex flex-col items-center justify-center z-[9999]">
-        <h2 class="text-4xl md:text-6xl font-bold text-yellow-400 japanese-font mb-4 drop-shadow-[0_0_10px_rgba(255,215,0,0.8)]">射的開始</h2>
-        <p class="mb-4 text-gray-300 text-center px-4">日本語を英語にして撃ち落とせ！<br>英検対策重要単語 50選</p>
+    <!-- スタートオーバーレイ -->
+    <div id="start-overlay" class="overlay-screen">
+        <h2 class="text-4xl md:text-6xl font-bold text-yellow-400 japanese-font mb-2 drop-shadow-[0_0_10px_rgba(255,215,0,0.8)]">射的開始</h2>
         
-        <div class="flex flex-col gap-4 w-full max-w-sm px-4">
+        <!-- 現在の称号表示 (サイズ調整・アニメーション変更) -->
+        <div id="best-rank-display" class="mb-6 text-center gentle-float">
+            <div class="text-sm text-gray-300 mb-1">現在の最高称号</div>
+            <div id="current-title" class="title-badge text-xl md:text-2xl font-bold text-white japanese-font">
+                見習いチャレンジャー 🥚
+            </div>
+        </div>
+
+        <div class="flex flex-col gap-3 w-full max-w-sm px-4">
             <!-- 設定：出題範囲 -->
             <div class="flex flex-col">
                  <label class="text-sm text-gray-400 mb-1">出題範囲</label>
@@ -351,14 +394,182 @@
                 </div>
             </div>
 
-            <button onclick="startGame()" class="mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-4 rounded-full text-xl shadow-[0_4px_0_rgb(153,27,27)] active:shadow-none active:translate-y-1 transition japanese-font">
+            <button onclick="startGame()" class="mt-4 bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-full text-xl shadow-[0_4px_0_rgb(153,27,27)] active:shadow-none active:translate-y-1 transition japanese-font">
                 ゲームスタート
             </button>
         </div>
+
+        <!-- ローカルランキング表示エリア -->
+        <div class="mt-6 w-full max-w-sm">
+            <h3 class="text-center text-yellow-400 font-bold mb-2 border-b border-gray-600 pb-1">Best Scores (Top 5)</h3>
+            <ul id="local-ranking-list" class="text-sm text-gray-300 space-y-1">
+                <!-- JSで生成 -->
+            </ul>
+        </div>
+    </div>
+
+    <!-- リザルトオーバーレイ -->
+    <div id="result-overlay" class="overlay-screen hidden">
+        <h2 class="text-6xl font-bold text-yellow-400 japanese-font mb-4">終了！</h2>
+        <div id="result-content" class="text-center mb-6">
+            <!-- JSで挿入 -->
+        </div>
+        <button onclick="resetGame()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-4 px-12 rounded-full text-xl shadow-[0_4px_0_rgb(153,27,27)] active:shadow-none active:translate-y-1 transition japanese-font">
+            トップに戻る
+        </button>
     </div>
 
     <script>
-        // --- ゲームデータ (英検対策単語) ---
+        // --- データ管理ロジック (ローカルストレージのみ) ---
+        // 異なるバージョン間でのデータ混同を避けるためキーを変更（ただし、前回のLesson9版のスコアを引き継ぎたい場合は戻す）
+        // ここでは英検版として新しくする
+        const STORAGE_KEY = 'shooting_game_scores_eiken'; 
+
+        function saveScoreLocal(score) {
+            // 単純にスコアと日付の配列として保存
+            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            data.push({
+                score: score,
+                timestamp: new Date().toISOString()
+            });
+            // ソートして上位10件だけ残す
+            data.sort((a, b) => b.score - a.score);
+            const top10 = data.slice(0, 10);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(top10));
+        }
+
+        function getLocalScores() {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        }
+
+        function renderLocalRanking() {
+            const list = document.getElementById('local-ranking-list');
+            const data = getLocalScores();
+            
+            list.innerHTML = '';
+            if (data.length === 0) {
+                list.innerHTML = '<li class="text-center text-gray-500">- No Data -</li>';
+                updateBestRankDisplay(0); // データなしなら初期称号
+                return;
+            }
+
+            // Top 5 表示
+            data.slice(0, 5).forEach((item, index) => {
+                const date = new Date(item.timestamp);
+                const dateStr = `${date.getMonth()+1}/${date.getDate()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+                const rankIcon = index === 0 ? '🥇' : (index === 1 ? '🥈' : (index === 2 ? '🥉' : `${index + 1}.`));
+                const colorClass = index === 0 ? 'text-yellow-300 font-bold' : 'text-gray-300';
+                
+                const li = document.createElement('li');
+                li.className = `flex justify-between ${colorClass}`;
+                li.innerHTML = `
+                    <span>${rankIcon} ${item.score}pts</span>
+                    <span class="text-xs text-gray-500">${dateStr}</span>
+                `;
+                list.appendChild(li);
+            });
+
+            // ハイスコアに基づいて称号更新
+            updateBestRankDisplay(data[0].score);
+        }
+
+        function updateBestRankDisplay(highScore) {
+            const title = getRank(highScore);
+            const el = document.getElementById('current-title');
+            el.innerText = title;
+        }
+
+        // --- ゲームロジック ---
+
+        function startGame() {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const part = document.getElementById('part-selector').value;
+            const modeRadios = document.getElementsByName('game-mode');
+            for(const radio of modeRadios) if(radio.checked) gameMode = radio.value;
+
+            if (part === 'all') currentWords = [...wordData.part1, ...wordData.part2, ...wordData.part3];
+            else currentWords = [...wordData[part]];
+            
+            score = 0;
+            timeLeft = 60;
+            targets = [];
+            targetsContainer.innerHTML = '';
+            effectsContainer.innerHTML = '';
+            scoreEl.innerText = score;
+            timeEl.innerText = timeLeft;
+            input.value = '';
+            input.focus();
+            cannonWrapper.style.transform = 'rotate(0deg)';
+            document.getElementById('start-overlay').style.display = 'none';
+            document.getElementById('result-overlay').style.display = 'none';
+            isGameRunning = true;
+            messageEl.innerText = "";
+
+            clearInterval(gameInterval);
+            gameInterval = setInterval(updateGame, 20); 
+            
+            clearInterval(spawnInterval);
+            const spawnRate = 4000; 
+            spawnInterval = setInterval(spawnTarget, spawnRate);
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeEl.innerText = timeLeft;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+            
+            if(isBgmOn) startBGM();
+
+            if(isVirtualKeyboardOn) input.setAttribute('readonly', 'readonly');
+        }
+
+        function resetGame() {
+            document.getElementById('result-overlay').style.display = 'none';
+            document.getElementById('start-overlay').style.display = 'flex';
+            // ランキング再描画
+            renderLocalRanking();
+        }
+
+        function getRank(score) {
+            if (score >= 2000) return "Lv.10 伝説の的屋王 🎆👑";
+            if (score >= 1800) return "Lv.9 奇跡のスナイパー 🎯✨";
+            if (score >= 1500) return "Lv.8 夏祭りの覇者 🏮🦁";
+            if (score >= 1200) return "Lv.7 射的マスター 🔥🔫";
+            if (score >= 1000) return "Lv.6 お祭り名人 👺🏮";
+            if (score >= 800)  return "Lv.5 凄腕ハンター 🐺";
+            if (score >= 600)  return "Lv.4 熟練の射手 🏹";
+            if (score >= 400)  return "Lv.3 期待のホープ ✨";
+            if (score >= 200)  return "Lv.2 駆け出しルーキー 🔰";
+            return "Lv.1 見習いチャレンジャー 🥚";
+        }
+
+        function endGame() {
+            isGameRunning = false;
+            clearInterval(gameInterval);
+            clearInterval(spawnInterval);
+            clearInterval(timerInterval);
+            if(isListening) toggleSpeech();
+            stopBGM();
+            
+            // スコア保存
+            saveScoreLocal(score);
+
+            const rank = getRank(score);
+            const overlay = document.getElementById('result-overlay');
+            overlay.style.display = 'flex';
+            
+            const content = document.getElementById('result-content');
+            content.innerHTML = `
+                <div class="text-xl mb-2">今回のスコア</div>
+                <div class="text-yellow-400 text-6xl font-bold font-mono mb-4">${score}</div>
+                <div class="text-2xl mt-2 bg-red-900 bg-opacity-50 px-6 py-2 rounded-lg border border-red-500 inline-block">
+                    称号: <span class="text-white font-bold japanese-font">${rank}</span>
+                </div>
+            `;
+        }
+
+        // --- 単語データ (英検対策 50語) ---
         const wordData = {
             part1: [
                 { en: 'achieve', ja: '達成する' },
@@ -429,7 +640,7 @@
         let isGameRunning = false;
         let speechRecognition;
         let isListening = false;
-        let isBgmOn = true; // デフォルトON
+        let isBgmOn = true; 
         let bgmInterval;
         let gameMode = 'ja_to_en'; 
         let isVirtualKeyboardOn = false;
@@ -455,6 +666,7 @@
             speechRecognition.interimResults = false;
             speechRecognition.onresult = (event) => {
                 const last = event.results.length - 1;
+                // クリーニングのみ（ハイフン除去はしない、rawを送る）
                 const transcript = event.results[last][0].transcript.trim().toLowerCase().replace(/[.?]/g, '');
                 input.value = transcript;
                 checkAnswer(true); 
@@ -522,13 +734,11 @@
             
             if (isVirtualKeyboardOn) {
                 kb.classList.remove('hidden');
-                // OSキーボードを出さないためにreadonlyにする
                 input.setAttribute('readonly', 'readonly');
             } else {
                 kb.classList.add('hidden');
                 input.removeAttribute('readonly');
             }
-            // レイアウト再計算のためにフォーカスをあえて外す
             input.blur();
         }
 
@@ -540,14 +750,13 @@
             } else {
                 input.value += key;
             }
-            // 入力中もOSキーボードを出さない
             if(isVirtualKeyboardOn) {
                 input.focus();
             }
         }
 
 
-        // --- オーディオ (お祭り風BGMの改善) ---
+        // --- オーディオ ---
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         
         function toggleBGM() {
@@ -691,88 +900,6 @@
             }
         }
 
-        // --- ゲームロジック ---
-
-        function startGame() {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const part = document.getElementById('part-selector').value;
-            const modeRadios = document.getElementsByName('game-mode');
-            for(const radio of modeRadios) if(radio.checked) gameMode = radio.value;
-
-            if (part === 'all') currentWords = [...wordData.part1, ...wordData.part2, ...wordData.part3];
-            else currentWords = [...wordData[part]];
-            
-            score = 0;
-            timeLeft = 60;
-            targets = [];
-            targetsContainer.innerHTML = '';
-            effectsContainer.innerHTML = '';
-            scoreEl.innerText = score;
-            timeEl.innerText = timeLeft;
-            input.value = '';
-            input.focus();
-            cannonWrapper.style.transform = 'rotate(0deg)';
-            document.getElementById('start-overlay').style.display = 'none';
-            isGameRunning = true;
-            messageEl.innerText = "";
-
-            clearInterval(gameInterval);
-            gameInterval = setInterval(updateGame, 20); 
-            
-            clearInterval(spawnInterval);
-            const spawnRate = 4000; 
-            spawnInterval = setInterval(spawnTarget, spawnRate);
-
-            clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                timeLeft--;
-                timeEl.innerText = timeLeft;
-                if (timeLeft <= 0) endGame();
-            }, 1000);
-            
-            if(isBgmOn) startBGM();
-
-            // もし開始時にキーボードONならreadonly適用
-            if(isVirtualKeyboardOn) input.setAttribute('readonly', 'readonly');
-        }
-
-        function getRank(score) {
-            // 称号を10段階に細分化 (Maxスコア約1500点を想定)
-            if (score >= 1500) return "伝説の的屋王 🎆👑";
-            if (score >= 1300) return "奇跡のスナイパー 🎯✨";
-            if (score >= 1100) return "夏祭りの覇者 🏮🦁";
-            if (score >= 900)  return "射的マスター 🔥🔫";
-            if (score >= 700)  return "お祭り名人 👺🏮";
-            if (score >= 600)  return "凄腕ハンター 🐺";
-            if (score >= 500)  return "熟練の射手 🏹";
-            if (score >= 400)  return "期待のホープ ✨";
-            if (score >= 200)  return "駆け出しルーキー 🔰";
-            return "見習いチャレンジャー 🥚";
-        }
-
-        function endGame() {
-            isGameRunning = false;
-            clearInterval(gameInterval);
-            clearInterval(spawnInterval);
-            clearInterval(timerInterval);
-            if(isListening) toggleSpeech();
-            stopBGM();
-            const rank = getRank(score);
-            const overlay = document.getElementById('start-overlay');
-            overlay.style.display = 'flex';
-            const h2 = overlay.querySelector('h2');
-            h2.innerText = "終了！";
-            const p = overlay.querySelector('p');
-            p.innerHTML = `
-                <div class="text-xl mb-2">スコア: <span class="text-yellow-400 text-3xl font-bold">${score}</span></div>
-                <div class="text-2xl mt-2 mb-4 bg-red-900 bg-opacity-50 px-6 py-2 rounded-lg border border-red-500 inline-block">
-                    称号: <span class="text-white font-bold japanese-font">${rank}</span>
-                </div>
-            `;
-            const btn = overlay.querySelector('button');
-            btn.innerText = "もう一度遊ぶ";
-        }
-
         function spawnTarget() {
             if (!isGameRunning) return;
             const wordData = currentWords[Math.floor(Math.random() * currentWords.length)];
@@ -826,20 +953,41 @@
 
         function checkEnter(e) { if (e.key === 'Enter') checkAnswer(); }
 
+        // ハイフンとスペースを正規化する関数
+        function normalizeString(str) {
+            if (!str) return "";
+            return str.toLowerCase()
+                      .replace(/-/g, ' ')  // ハイフンをスペースに
+                      .replace(/\s+/g, ' ') // 連続するスペースを1つに
+                      .trim();
+        }
+
         function checkAnswer(isVoice = false) {
             if (!isGameRunning) return;
-            const val = input.value.trim().toLowerCase();
+            const val = input.value;
             if (!val) return;
+
+            // 入力された値を正規化
+            const normalizedInput = normalizeString(val);
+
             let hitIndex = -1, leftMostX = 1000;
             for (let i = 0; i < targets.length; i++) {
-                if (targets[i].word.en.toLowerCase() === val) {
+                // ターゲットも正規化して比較
+                const normalizedTarget = normalizeString(targets[i].word.en);
+                
+                if (normalizedTarget === normalizedInput) {
                     if (targets[i].x < leftMostX) { leftMostX = targets[i].x; hitIndex = i; }
                 }
             }
             if (hitIndex !== -1) {
                 const target = targets[hitIndex];
                 
-                // --- 予測射撃の計算 ---
+                // --- スコア計算 (Time Bonus) ---
+                let points = 50 + Math.floor(target.x * 2);
+                score += points;
+                scoreEl.innerText = score;
+
+                // 予測射撃
                 const travelTimeFrames = 20; 
                 const predictedMovePercent = target.speed * travelTimeFrames;
                 const futureXPercent = target.x - predictedMovePercent;
@@ -852,11 +1000,9 @@
                 
                 setTimeout(() => {
                     createExplosion(target.el);
-                    createHitEffect(target.el);
+                    createHitEffect(target.el, points); 
                     target.el.remove();
                     targets.splice(hitIndex, 1);
-                    score += 100;
-                    scoreEl.innerText = score;
                     playSound('hit');
                 }, 400); 
                 input.value = ''; 
@@ -921,15 +1067,15 @@
             shootBullet(targetX, targetY, true);
         }
 
-        function createHitEffect(targetEl) {
+        function createHitEffect(targetEl, points) {
             const rect = targetEl.getBoundingClientRect();
             const effect = document.createElement('div');
-            effect.className = 'hit-effect japanese-font';
-            effect.innerText = '当たり！'; 
+            effect.className = 'score-popup japanese-font';
+            effect.innerText = `+${points}`; // 点数を表示
             effect.style.left = (rect.left + 20) + 'px';
             effect.style.top = (rect.top - 20) + 'px';
             effectsContainer.appendChild(effect);
-            setTimeout(() => effect.remove(), 500);
+            setTimeout(() => effect.remove(), 800);
         }
 
         function createExplosion(targetEl) {
@@ -961,6 +1107,11 @@
         document.addEventListener('keyup', (e) => {
             if (e.key === 'Alt') document.querySelectorAll('.debug-hint').forEach(el => el.style.opacity = '0');
         });
+
+        // ページロード時に初期表示更新
+        window.onload = () => {
+            renderLocalRanking();
+        }
     </script>
 </body>
 </html>
